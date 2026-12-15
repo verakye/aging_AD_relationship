@@ -1,0 +1,27 @@
+# run condor_submit from this file's folder (paths are relative to it)
+# The environment
+universe = vanilla
+getenv = True
+
+# Resources
+request_cpus = 1
+request_memory = 16G
+request_disk = 10G
+
+# Executable
+initial_dir = ../../prel/01_preprocessing
+executable = $(initial_dir)/run_in_venv.sh
+transfer_executable = False
+
+# script parameters
+dataset_name = ADNI_JD
+batch_size = 100
+
+arguments = 07_03_average_locality_all_voxels.py $(dataset_name) $(batch_size)
+
+# Logs
+log = ../../results/01_preproc_derivatives/$(dataset_name)/logs_avrg/07_03_average_locality_all_voxels.$(Cluster).log
+output = ../../results/01_preproc_derivatives/$(dataset_name)/logs_avrg/07_03_average_locality_all_voxels.$(Cluster).out
+error = ../../results/01_preproc_derivatives/$(dataset_name)/logs_avrg/07_03_average_locality_all_voxels.$(Cluster).err
+
+queue

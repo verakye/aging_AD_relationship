@@ -1,0 +1,37 @@
+# run condor_submit from this file's folder (paths are relative to it)
+# The environment
+universe = vanilla
+getenv = True
+
+# Resources
+request_cpus = 1
+request_memory = 5G
+request_disk = 10G
+max_idle = 250
+
+# Executable
+initial_dir = ../../../prel/04_prediction_supervised_classifier/04_03_OCSVM_decision_distance
+executable = $(initial_dir)/run_in_venv.sh
+transfer_executable = False
+
+# Fixed variables
+outsel_dataset_name = SALD
+pred_dataset_name = ADNI_JD
+n_perm = 5000
+
+# Logs
+pred_dir = ../../../results/02_OCSVM/cross_cohort_prediction/$(outsel_dataset_name)_to_$(pred_dataset_name)/$(mode)
+log = $(pred_dir)/logs/01_OCSVM_crosscohort_prediction_$(mode)_split-$(outsel_split)_mindist-$(mind_dist)_perm$(perm_id).$(Cluster).$(Process).log
+output = $(pred_dir)/logs/01_OCSVM_crosscohort_prediction_$(mode)_split-$(outsel_split)_mindist-$(mind_dist)_perm$(perm_id).$(Cluster).$(Process).out
+error = $(pred_dir)/logs/01_OCSVM_crosscohort_prediction_$(mode)_split-$(outsel_split)_mindist-$(mind_dist)_perm$(perm_id).$(Cluster).$(Process).err
+
+# queue
+arguments = 01_02_OCSVM_crosscohort_prediction.py \
+    --mode $(mode) \
+    --perm_id $(perm_id) \
+    --pred_dataset_name $(pred_dataset_name) \
+    --outsel_split_criteria $(outsel_split) \
+    --outsel_voxels_mind_dist $(mind_dist) \
+    --outsel_dataset_name $(outsel_dataset_name)
+
+queue mode, outsel_split, mind_dist, perm_id from $(pred_dir)/jobs_part2_nperm$(n_perm).txt

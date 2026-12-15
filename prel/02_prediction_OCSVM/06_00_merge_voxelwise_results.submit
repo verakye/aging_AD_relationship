@@ -1,0 +1,27 @@
+# run condor_submit from this file's folder (paths are relative to it)
+
+# The environment
+universe = vanilla
+getenv = True
+
+# Resources
+request_cpus = 1
+request_memory = 5G
+request_disk = 50
+
+# Executable
+initial_dir = ../../prel/02_prediction_OCSVM
+executable = $(initial_dir)/run_in_venv.sh
+transfer_executable = False
+
+arguments = 06_merge_voxelwise_results.py $(datasetname) $(n_vox) $(split_suffix)
+
+# Logs
+log = ../../results/02_OCSVM/$(datasetname)/$(vox_suffix)/$(split_suffix)/merge_logs/06_merge_voxelwise_results_$(datasetname)_$(n_vox).$(Cluster).$(Process).log
+output = ../../results/02_OCSVM/$(datasetname)/$(vox_suffix)/$(split_suffix)/merge_logs/06_merge_voxelwise_results_$(datasetname)_$(n_vox).$(Cluster).$(Process).out
+error = ../../results/02_OCSVM/$(datasetname)/$(vox_suffix)/$(split_suffix)/merge_logs/06_merge_voxelwise_results_$(datasetname)_$(n_vox).$(Cluster).$(Process).err
+
+queue datasetname, n_vox, vox_suffix, split_suffix from (
+    SALD all All-voxels split-35
+    SALD all All-voxels split-50
+)

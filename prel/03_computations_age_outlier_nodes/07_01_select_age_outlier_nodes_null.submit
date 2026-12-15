@@ -1,0 +1,31 @@
+# run condor_submit from this file's folder (paths are relative to it)
+# The environment
+universe = vanilla
+getenv = True
+
+# Resources
+request_cpus = 1
+request_memory = 5G
+request_disk = 50
+max_idle = 1000
+
+# Executable
+initial_dir = ../../prel/03_computations_age_outlier_nodes
+executable = $(initial_dir)/run_in_venv.sh
+transfer_executable = False
+
+# Further arguments
+dataset_name = ADNI_JD
+n_perm = 5000
+split = 35
+min_dist = 5
+
+arguments = 07_00_select_age_outlier_nodes_null.py SALD all $(split) cramer_v $(min_dist) 264 $(Process) $(n_perm) $(dataset_name)
+
+# Logs
+log = ../../results/02_OCSVM/SALD/All-voxels/split-$(split)/selected_age_outlier_voxels/null_distributions_nperm$(n_perm)/$(dataset_name)/logs_mindist-$(min_dist)/07_00_select_age_outlier_nodes_null.$(Cluster).$(Process).log
+output = ../../results/02_OCSVM/SALD/All-voxels/split-$(split)/selected_age_outlier_voxels/null_distributions_nperm$(n_perm)/$(dataset_name)/logs_mindist-$(min_dist)/07_00_select_age_outlier_nodes_null.$(Cluster).$(Process).out
+error = ../../results/02_OCSVM/SALD/All-voxels/split-$(split)/selected_age_outlier_voxels/null_distributions_nperm$(n_perm)/$(dataset_name)/logs_mindist-$(min_dist)/07_00_select_age_outlier_nodes_null.$(Cluster).$(Process).err
+
+# number of permutation iterations
+queue $(n_perm)

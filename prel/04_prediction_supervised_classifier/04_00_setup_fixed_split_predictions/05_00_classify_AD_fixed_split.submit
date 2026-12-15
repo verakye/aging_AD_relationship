@@ -1,0 +1,48 @@
+# run condor_submit from this file's folder (paths are relative to it)
+# CV and OOS for both feature types, fixed split
+#
+# Pass at submission:
+#   stage    = CV | OOS
+#   script   = 03_00_CV_classify_AD.py | 04_00_OOS_classify_AD.py
+#   job_file = full path of one job table part
+# e.g.
+#   condor_submit stage=CV script=03_00_CV_classify_AD.py \
+#     job_file=../../../results/04_supervised_classification/04_00_cross_config_fixed_split_predictions/ADNI_JD/jobs/jobs_CV_nperm1000_fixedsplit_part1.txt \
+#     classify_AD_fixedsplit.submit
+
+# The environment
+universe = vanilla
+getenv = True
+
+# Resources
+request_cpus = 1
+request_memory = 5G
+request_disk = 10G
+max_idle = 5000
+
+# Executable
+initial_dir = ../../../prel/04_prediction_supervised_classifier/04_00_setup_fixed_split_predictions
+executable = $(initial_dir)/run_in_venv.sh
+transfer_executable = False
+
+# Fixed variables
+inner_metric = balanced_accuracy
+
+# Logs (created by 02_00_generate_fixedsplit_job_tables.py)
+log_dir = ../../../results/04_supervised_classification/04_00_cross_config_fixed_split_predictions/ADNI_JD/$(feature)/$(stage)_predictions/split-AD/outsel-split-$(outsel_split)/mindist-$(outsel_mindist)/$(voxelset)/confound-$(confounder)/logs
+log = $(log_dir)/$(stage)_classify_AD_metric-$(inner_metric)_perm$(perm_id).$(Cluster).$(Process).log
+output = $(log_dir)/$(stage)_classify_AD_metric-$(inner_metric)_perm$(perm_id).$(Cluster).$(Process).out
+error = $(log_dir)/$(stage)_classify_AD_metric-$(inner_metric)_perm$(perm_id).$(Cluster).$(Process).err
+
+# queue
+arguments = $(script) \
+    --feature $(feature) \
+    --voxelset $(voxelset) \
+    --perm_id $(perm_id) \
+    --outsel_split_criteria $(outsel_split) \
+    --outsel_voxels_mind_dist $(outsel_mindist) \
+    --confounder $(confounder) \
+    --scoring_inner $(inner_metric) \
+    --cv_n_repeats 5 $(extra_args:)
+
+queue feature, outsel_split, outsel_mindist, voxelset, confounder, perm_id from $(job_file)
